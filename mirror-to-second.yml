@@ -1,0 +1,27 @@
+name: Mirror main to second GitHub repo
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "actions@github.com"
+
+      - name: Push to second repo
+        env:
+          SECOND_PAT: ${{ secrets.SECOND_REPO_PAT }}
+        run: |
+          # Add remote for the second account (use token from secrets)
+          git remote add second https://x-access-token:${SECOND_PAT}@github.com/maqekoanejoyce294-png/Joyce-media-website.git
+          # Force-push the local main branch to the second repo's main branch
+          git push --force second main
